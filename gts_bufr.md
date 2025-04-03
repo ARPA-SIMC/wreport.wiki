@@ -72,7 +72,7 @@ for subs in range(nsubs):
     codes_write(clone_id, fout)
 ```
 
-this allows to have separate messages indexable by coordinate at the cost of altering the original files and further increasing the fragmentation of the input data. Is this practice acceptable? Other proposals?
+this allows to have separate messages indexable by coordinate at the cost of altering the original files and further increasing the fragmentation of the input data. Is this practice acceptable? Other proposals? It could be useful to create an integrated python script that splits the subsets and performs arki-scan through arkimet python API in order to work in memory and not create the split files.
 
 At an intepretation level, dballe correctly interprets the subsets in the message as distinct data and it does not require any workaround.
 
