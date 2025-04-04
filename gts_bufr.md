@@ -4,9 +4,9 @@ This page documents the issues and tricks related to the management a full set o
 
 The data obtained so far from GTS include about 50000 small files per day, with a total amount of the order of 300 MB. Every file contains strictly a single bufr message surrounded by the so-called GTS header and its corresponding footer. The contents of the header partly coincides with the file name.
 
-A big number of files is of zero length, it has to be verified if they are so at the origin or it is a consequence of some kind of transmission error.
+Data are downloaded by ftp in incremental batches, at the moment every 30 minutes, for practical applications a shorter delay (~10 minutes) is required, however the overhead of the ftp protocol with many small files may pose limits on the download frequency.
 
-The big amount of daily files makes it unpractical to keep these data in a filesystem hierarchy, it woluld be reasonable to dispatch them to one or more arkimet datasets.
+The big amount of daily files makes it unpractical to keep these data in a filesystem hierarchy, it would be reasonable to dispatch them to one or more arkimet datasets.
 
 Despite the fact that data are not enormous in size, the big fragmentation of the dataset generates performance issues trying to import into an arkimet dataset every single file.
 
