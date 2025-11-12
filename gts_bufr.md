@@ -36,43 +36,9 @@ All or most of these cases have to be tracked and, if the error is real, the cor
 
 ## Subsets ##
 
-Wreport correctly manages messages with subsets (i.e. array of messages with a common BUFR header). However, when messages with subsets are archived, arkimet cannot generate usable metadata for them because, by definition, arkimet considers each message as an atomic unit, and since the different subsets may have different reference time or different coordinates (the latter is usually the case for GTS), the multi-subset messages cannot be assigned uniqe metadata for the features that differ among subsets.
+Wreport correctly manages messages with subsets (i.e. array of messages with a common BUFR header). However, when messages with subsets are archived, arkimet cannot generate usable metadata for them because, by definition, arkimet considers each message as an atomic unit, and since the different subsets may have different reference time or different coordinates (the latter is usually the case for GTS), the multi-subset messages cannot be assigned unique metadata for the features that differ among subsets.
 
-A workaround is to split the messages by subset, with a few lines of python code using `eccodes`:
-
-```
-#!/usr/bin/python3
-import sys, os
-from eccodes import *
-
-infile = sys.argv[1]
-if len(sys.argv) > 2:
-    outpref = sys.argv[2]
-else:
-    outpref=""
-infiles = os.path.basename(infile)
-
-# open BUFR file
-fin = open(infile, 'rb')
-# get handle for message
-bufr = codes_bufr_new_from_file(fin)
- 
-nsubs = codes_get(bufr, 'numberOfSubsets')
-for subs in range(nsubs):
-    clone_id = codes_clone(bufr)
-
-    codes_set(clone_id, 'unpack', 1)
-    codes_set(clone_id, 'extractSubset', subs+1)
-    codes_set(clone_id, 'doExtractSubsets', 1)
- 
-    outfile = f"{outpref}{infiles}.{subs+1}.bufr"
-    fout = open(outfile, 'wb')
-
-    # write the cloned message to a file
-    codes_write(clone_id, fout)
-```
-
-this allows to have separate messages indexable by coordinate at the cost of altering the original files and further increasing the fragmentation of the input data. Is this practice acceptable? Other proposals? It could be useful to create an integrated python script that splits the subsets and performs arki-scan through arkimet python API in order to work in memory and not create the split files.
+A workaround is to split the messages by subset, e.g. using `arki-bufr-prepare -o split.bufr subsets.bufr`; eccodes proposes also a solution, but it is inefficient when the subset count increases. This allows to have separate messages indexable by coordinate at the cost of altering the original files and further increasing the fragmentation of the input data. Is this practice acceptable? Other proposals? It could be useful to create an integrated python script that splits the subsets and performs arki-scan through arkimet python API in order to work in memory and not create the split files.
 
 At an intepretation level, dballe correctly interprets the subsets in the message as distinct data and it does not require any workaround.
 
